@@ -1,0 +1,17 @@
+# 构建产物
+build/
+*.apk
+*.idsig
+dist/
+
+# 编辑器
+.idea/
+*.iml
+.vscode/
+
+# 系统垃圾
+.DS_Store
+Thumbs.db
+
+# 本地私密配置（把真实凭证放这里，不要提交）
+local.properties
