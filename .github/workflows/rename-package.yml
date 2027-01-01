@@ -1,0 +1,39 @@
+name: rename-package
+
+on:
+  push:
+    paths:
+      - '.github/workflows/rename-package.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  rename:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Rewrite package name
+        run: |
+          set -e
+          if [ -d src/com/doubao/voiceime ]; then
+            mkdir -p src/com/xgimiZ4xp
+            git mv src/com/doubao/voiceime src/com/xgimiZ4xp/voiceime
+            rmdir src/com/doubao 2>/dev/null || true
+          fi
+          grep -rl "com\.doubao\.voiceime" . --exclude-dir=.git | while read f; do
+            sed -i 's/com\.doubao\.voiceime/com.xgimiZ4xp.voiceime/g' "$f"
+          done
+          git rm -f .github/workflows/rename-package.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "nothing to commit"
+          else
+            git commit -m "refactor: 包名改为 com.xgimiZ4xp.voiceime"
+            git push
+          fi
