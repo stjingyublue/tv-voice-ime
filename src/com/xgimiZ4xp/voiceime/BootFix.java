@@ -1,4 +1,4 @@
-package com.doubao.voiceime;
+package com.xgimiZ4xp.voiceime;
 
 import android.content.BroadcastReceiver;
 import android.content.Context;

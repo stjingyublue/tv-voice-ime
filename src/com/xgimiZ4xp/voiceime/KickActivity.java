@@ -1,4 +1,4 @@
-package com.doubao.voiceime;
+package com.xgimiZ4xp.voiceime;
 
 import android.app.Activity;
 import android.os.Bundle;

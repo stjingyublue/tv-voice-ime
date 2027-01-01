@@ -1,4 +1,4 @@
-package com.doubao.voiceime;
+package com.xgimiZ4xp.voiceime;
 
 import android.accessibilityservice.AccessibilityService;
 import android.content.Intent;
@@ -18,7 +18,7 @@ import android.view.accessibility.AccessibilityNodeInfo;
  */
 public class PanelKeyService extends AccessibilityService {
 
-    static final String OURS = "com.doubao.voiceime/.VoiceIME";
+    static final String OURS = "com.xgimiZ4xp.voiceime/.VoiceIME";
 
     static volatile String homePkg = null;    // 桌面（Launcher）包名
     static volatile String fgPkg   = null;    // 当前前台包名
@@ -213,7 +213,7 @@ public class PanelKeyService extends AccessibilityService {
         try {
             String s = Settings.Secure.getString(getContentResolver(),
                     Settings.Secure.DEFAULT_INPUT_METHOD);
-            return s != null && s.startsWith("com.doubao.voiceime/");
+            return s != null && s.startsWith("com.xgimiZ4xp.voiceime/");
         } catch (Throwable t) {
             return true;   // 查不到就当是自己的，别乱抢
         }

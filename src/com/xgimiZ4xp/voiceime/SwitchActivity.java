@@ -1,4 +1,4 @@
-package com.doubao.voiceime;
+package com.xgimiZ4xp.voiceime;
 
 import android.app.Activity;
 import android.graphics.Color;
@@ -104,7 +104,7 @@ public class SwitchActivity extends Activity {
                         android.widget.Toast.LENGTH_LONG).show();
                 try {
                     startActivity(new android.content.Intent(SwitchActivity.this,
-                            com.doubao.voiceime.TestActivity.class));
+                            com.xgimiZ4xp.voiceime.TestActivity.class));
                 } catch (Throwable e) {
                     Log.w(VoiceIME.TAG, "打开测试页失败 " + e);
                     android.widget.Toast.makeText(SwitchActivity.this,
@@ -119,7 +119,7 @@ public class SwitchActivity extends Activity {
     void doSwitch(final boolean toVoice) {
         new Thread(new Runnable() { public void run() {
             final String mode = toVoice ? "1" : "0";
-            final String target = toVoice ? "com.doubao.voiceime/.VoiceIME"
+            final String target = toVoice ? "com.xgimiZ4xp.voiceime/.VoiceIME"
                                           : "com.sohu.inputmethod.sogou.tv/.SogouIME";
             Log.i(VoiceIME.TAG, "快捷切换 模式=" + mode);
             String m = VkRoot.run(toVoice ? "mode1" : "mode0");

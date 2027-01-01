@@ -1,4 +1,4 @@
-package com.doubao.voiceime;
+package com.xgimiZ4xp.voiceime;
 
 import android.util.Log;
 
@@ -46,7 +46,7 @@ public class VkRoot {
         if ("on".equals(action)) return "/system/bin/sh /data/local/tmp/vksys_on.sh";
         if ("acc".equals(action)) return "/system/bin/sh /data/local/tmp/vkacc.sh";
         if ("accget".equals(action)) return "/system/bin/settings get secure enabled_accessibility_services";
-        if ("imevoice".equals(action)) return "/system/bin/ime set com.doubao.voiceime/.VoiceIME";
+        if ("imevoice".equals(action)) return "/system/bin/ime set com.xgimiZ4xp.voiceime/.VoiceIME";
         if ("imekey".equals(action)) return "/system/bin/ime set com.sohu.inputmethod.sogou.tv/.SogouIME";
         if ("mode0".equals(action)) return "/system/bin/settings put secure vkime_mode 0";
         if ("mode1".equals(action)) return "/system/bin/settings put secure vkime_mode 1";
@@ -59,7 +59,7 @@ public class VkRoot {
         if ("on".equals(action)) return "/data/local/tmp/vksys_on.sh";
         if ("acc".equals(action)) return "/data/local/tmp/vkacc.sh";
         if ("accget".equals(action)) return "settings get secure enabled_accessibility_services";
-        if ("imevoice".equals(action)) return "ime set com.doubao.voiceime/.VoiceIME";
+        if ("imevoice".equals(action)) return "ime set com.xgimiZ4xp.voiceime/.VoiceIME";
         if ("imekey".equals(action)) return "ime set com.sohu.inputmethod.sogou.tv/.SogouIME";
         if ("mode0".equals(action)) return "settings put secure vkime_mode 0";
         if ("mode1".equals(action)) return "settings put secure vkime_mode 1";

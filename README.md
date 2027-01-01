@@ -83,10 +83,10 @@ adb shell pm install -r /data/local/tmp/vk.apk
 
 # 3) 覆盖安装会把无障碍列表重置成只剩系统极米语音，必须补回
 adb shell settings put secure enabled_accessibility_services \
-  'com.xgimi.duertts/com.xgimi.duertts.MonitorService:com.doubao.voiceime/com.doubao.voiceime.PanelKeyService'
+  'com.xgimi.duertts/com.xgimi.duertts.MonitorService:com.xgimiZ4xp.voiceime/com.xgimiZ4xp.voiceime.PanelKeyService'
 
 # 4) 切回本输入法
-adb shell ime set com.doubao.voiceime/.VoiceIME
+adb shell ime set com.xgimiZ4xp.voiceime/.VoiceIME
 ```
 
 还需要把 `scripts/` 里的脚本推到 `/data/local/tmp/` 并 `chmod 755`（`VkRoot` 靠它们干活）。
