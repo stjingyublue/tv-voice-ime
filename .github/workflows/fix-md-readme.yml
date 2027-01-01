@@ -1,0 +1,43 @@
+name: fix-md-readme
+
+on:
+  push:
+    paths:
+      - '.github/workflows/fix-md-readme.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Patch docs markdown
+        run: |
+          set -e
+          python3 - <<'PY'
+          p = 'docs/说明.md'
+          s = open(p, encoding='utf-8').read()
+          s = s.replace('极米语音输入法_v4.5.apk', '极米语音输入法_v4.5_浅蓝图标版.apk')
+          s = s.replace('`C05A7459A9E877DC881BDC523A60D09E`', '`920AD07B7C9343A3E4E968EFF7312165`（浅蓝图标版）')
+          s = s.replace('| APK 大小 | 41482 字节 |', '| APK 大小 | 136096 字节 |\n| 图标 | res/mipmap-xhdpi/ic_launcher.png（源图 image.png 512×512 浅蓝版） |')
+          s = s.replace('src/com/doubao/voiceime', 'src/com/xgimiZ4xp/voiceime')
+          s = s.replace('res/xml/method.xml、res/xml/acc_svc.xml', 'res/mipmap-xhdpi/ic_launcher.png（桌面图标）\nres/xml/method.xml、res/xml/acc_svc.xml')
+          open(p, 'w', encoding='utf-8').write(s)
+          print('patched')
+          PY
+          grep -n '920AD07B\|136096\|mipmap-xhdpi\|xgimiZ4xp/voiceime' docs/说明.md || true
+
+      - name: Commit
+        run: |
+          set -e
+          git rm -f .github/workflows/fix-md-readme.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && echo nothing || git commit -m "docs: refresh 说明.md to light-blue icon build and new package path"
+          git push || true
