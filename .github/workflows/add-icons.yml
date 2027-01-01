@@ -1,0 +1,58 @@
+name: add-icons
+
+on:
+  push:
+    paths:
+      - '.github/workflows/add-icons.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  icons:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Fetch icon and generate density buckets
+        run: |
+          set -e
+          curl -fsSL -o /tmp/ic96.png "https://aka.doubaocdn.com/s/700rN8My75"
+          head -c 4 /tmp/ic96.png | od -An -tx1 | grep -q "89 50 4e 47" || { echo "下载内容不是 PNG，放弃"; exit 1; }
+
+          for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do mkdir -p "res/mipmap-$d"; done
+          cp /tmp/ic96.png res/mipmap-xhdpi/ic_launcher.png
+
+          if command -v convert >/dev/null 2>&1; then
+            convert res/mipmap-xhdpi/ic_launcher.png -resize 48x48   res/mipmap-mdpi/ic_launcher.png
+            convert res/mipmap-xhdpi/ic_launcher.png -resize 72x72   res/mipmap-hdpi/ic_launcher.png
+            convert res/mipmap-xhdpi/ic_launcher.png -resize 144x144 res/mipmap-xxhdpi/ic_launcher.png
+            convert res/mipmap-xhdpi/ic_launcher.png -resize 192x192 res/mipmap-xxxhdpi/ic_launcher.png
+          else
+            echo "没有 imagemagick，只保留 xhdpi 一档"
+          fi
+
+          ls -l res/mipmap-*/ic_launcher.png || true
+
+      - name: Add android:icon to manifest
+        run: |
+          set -e
+          grep -q 'android:icon="@mipmap/ic_launcher"' AndroidManifest.xml && echo "已有 icon 属性" || \
+            sed -i 's|        android:allowBackup="true">|        android:icon="@mipmap/ic_launcher"\n        android:allowBackup="true">|' AndroidManifest.xml
+          grep -n 'android:icon' AndroidManifest.xml
+
+      - name: Commit
+        run: |
+          set -e
+          git rm -f .github/workflows/add-icons.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "nothing to commit"
+          else
+            git commit -m "feat: 加入应用图标 res/mipmap-*/ic_launcher.png"
+            git push
+          fi
