@@ -15,6 +15,7 @@
 
     <application
         android:label="极米语音输入法"
+        android:icon="@mipmap/ic_launcher"
         android:allowBackup="true">
 
         <receiver
