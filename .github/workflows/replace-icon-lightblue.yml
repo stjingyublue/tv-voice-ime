@@ -1,0 +1,57 @@
+name: replace-icon-lightblue
+
+on:
+  push:
+    paths:
+      - '.github/workflows/replace-icon-lightblue.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  swap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Fetch light-blue icon (96px) and overwrite
+        run: |
+          set -e
+          curl -fsSL -o /tmp/lb96.png "https://aka.doubaocdn.com/s/jntpVx308N"
+          head -c 4 /tmp/lb96.png | od -An -tx1 | grep -q "89 50 4e 47" || { echo "not png"; exit 1; }
+          file -b /tmp/lb96.png
+          mkdir -p res/mipmap-xhdpi
+          cp /tmp/lb96.png res/mipmap-xhdpi/ic_launcher.png
+          ls -l res/mipmap-xhdpi/ic_launcher.png
+
+      - name: Update docs info
+        run: |
+          set -e
+          for f in docs/v4.5.md "docs/说明.md" README.md; do
+            [ -f "$f" ] || continue
+            sed -i 's/无图标版/无ICON版/g' "$f"
+            sed -i 's/21bd4e7d8e66aed72799d8cf5fcd5253/920ad07b7c9343a3e4e968eff7312165/g; s/21BD4E7D8E66AED72799D8CF5FCD5253/920AD07B7C9343A3E4E968EFF7312165/g; s/fe84cd77d4d668015c3fafdc164c6d6c/920ad07b7c9343a3e4e968eff7312165/g; s/FE84CD77D4D668015C3FAFDC164C6D6C/920AD07B7C9343A3E4E968EFF7312165/g' "$f"
+            sed -i 's/156576/136096/g; s/152480/136096/g' "$f"
+            sed -i 's/xgimi_voice_input_blue\.png（2048×2048，蓝色版）/image.png（512×512，浅蓝版）/g' "$f"
+            sed -i 's/XGIMI语音输入法_512_带字_圆角\.png（512×512，圆角带字）/image.png（512×512，浅蓝版）/g' "$f"
+            sed -i 's/蓝图标版/浅蓝图标版/g' "$f"
+            sed -i 's/无ICON版/无图标版/g' "$f"
+          done
+          grep -n '920ad07b\|136096\|浅蓝图标版' docs/v4.5.md | head -10
+
+      - name: Commit
+        run: |
+          set -e
+          git rm -f .github/workflows/replace-icon-lightblue.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo nothing; else
+            git commit -m "feat(icon): 换用浅蓝版图标（image.png 512×512）并更新 v4.5 标识
+
+- res/mipmap-xhdpi/ic_launcher.png 699╳
+- docs md5 改为 920ad07b7c9343a3e4e968eff7312165，大小 136096 字节"
+            git push
+          fi
