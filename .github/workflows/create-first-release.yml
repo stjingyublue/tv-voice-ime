@@ -1,0 +1,84 @@
+name: create-first-release
+
+on:
+  push:
+    paths:
+      - '.github/workflows/create-first-release.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Fetch APK
+        run: |
+          set -e
+          curl -fsSL -o "极米Z4X语音输入法_V4.5.apk" "https://aka.doubaocdn.com/s/QruKHck9BR"
+          ls -l "极米Z4X语音输入法_V4.5.apk"
+          head -c 2 "极米Z4X语音输入法_V4.5.apk" | od -An -c | grep -q P || { echo not-zip; exit 1; }
+          md5sum "极米Z4X语音输入法_V4.5.apk"
+
+      - name: Write release notes
+        run: |
+          set -e
+          printf '%s\n' \
+            "## 极米 Z4X 语音输入法 v4.5（线条图标版）" \
+            "" \
+            "给**安卓 4.3（SDK 18）老电视 / 老投影**用的遥控器语音输入法：按遥控器语音键说话，百度短语音识别后文字直接落入当前输入框。" \
+            "" \
+            "### 安装包" \
+            "- 文件：极米Z4X语音输入法_V4.5.apk" \
+            "- 包名：com.xgimiZ4xp.voiceime" \
+            "- 版本：versionName 4.5 / versionCode 57" \
+            "- 大小：91040 字节" \
+            "- MD5：C157F636DB82E40DC54D88FE1D26386F" \
+            "- 签名：debug.keystore（口令 android）" \
+            "" \
+            "### 功能" \
+            "- 语音键说话 → 百度短语音识别 → commitText 直接上屏" \
+            "- 两行按键面板：空格 / 删除 / 回车 / 键盘，以及 1..9 0 . : / - 数字与符号" \
+            "- 【菜单】键弹出单行胶囊：选择 / 全选 / 复制 / 剪切 / 粘贴 / 历史（剪贴板 6 条，竖排每条 5 字）" \
+            "- 选择一步出阴影，方向键移光标，OK 粘贴" \
+            "- 极米关机菜单（com.xgimi.windowsystem）弹出时自动让出按键" \
+            "" \
+            "### 安装步骤" \
+            "\`\`\`" \
+            "adb connect <设备IP>:5555" \
+            "adb push 极米Z4X语音输入法_V4.5.apk /data/local/tmp/vk.apk" \
+            "adb shell ime set com.sohu.inputmethod.sogou.tv/.SogouIME" \
+            "adb shell pm install -r /data/local/tmp/vk.apk" \
+            "adb shell settings put secure enabled_accessibility_services \"com.xgimi.duertts/com.xgimi.duertts.MonitorService:com.xgimiZ4xp.voiceime/com.xgimiZ4xp.voiceime.PanelKeyService\"" \
+            "adb shell settings put secure accessibility_enabled 1" \
+            "adb shell ime set com.xgimiZ4xp.voiceime/.VoiceIME" \
+            "\`\`\`" \
+            "" \
+            "### 注意" \
+            "- 覆盖安装会把无障碍服务列表重置成只剩 duertts，必须按上面第四、五行手动补回。" \
+            "- 绝不要用 sendevent 注入 POWER 键长按：极米这台机器长按电源=硬关机，只能人工开机。重启请用 adb shell reboot。" \
+            "- 源码里的百度语音 AK/SK 是占位符，要重新编译可用包需自行填入真实凭证。" \
+            > /tmp/notes.md
+          wc -l /tmp/notes.md
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          git rm -f .github/workflows/create-first-release.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && echo nothing || git commit -m "chore(ci): drop one-shot release workflow"
+          git push || true
+          gh release create v4.5 "极米Z4X语音输入法_V4.5.apk" --title "极米Z4X语音输入法_V4.5" --notes-file /tmp/notes.md
+
+      - name: Show result
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release view v4.5 --json tagName,name,url,assets
