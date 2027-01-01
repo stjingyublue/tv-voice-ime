@@ -1,0 +1,54 @@
+name: replace-icon-blue
+
+on:
+  push:
+    paths:
+      - '.github/workflows/replace-icon-blue.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  swap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Fetch blue icon and overwrite xhdpi
+        run: |
+          set -e
+          curl -fsSL -o /tmp/blue96.png "https://aka.doubaocdn.com/s/sGZzIFekCL"
+          head -c 4 /tmp/blue96.png | od -An -tx1 | grep -q "89 50 4e 47" || { echo "not png"; exit 1; }
+          file -b /tmp/blue96.png
+          mkdir -p res/mipmap-xhdpi
+          cp /tmp/blue96.png res/mipmap-xhdpi/ic_launcher.png
+          ls -l res/mipmap-xhdpi/ic_launcher.png
+
+      - name: Update docs info
+        run: |
+          set -e
+          for f in docs/v4.5.md "docs/说明.md" README.md; do
+            [ -f "$f" ] || continue
+            sed -i 's/无图标版/无ICON版/g' "$f"
+            sed -i 's/152480/156576/g' "$f"
+            sed -i 's/fe84cd77d4d668015c3fafdc164c6d6c/21bd4e7d8e66aed72799d8cf5fcd5253/g' "$f"
+            sed -i 's/FE84CD77D4D668015C3FAFDC164C6D6C/21BD4E7D8E66AED72799D8CF5FCD5253/g' "$f"
+            sed -i 's/XGIMI语音输入法_512_带字_圆角\.png（512×512，圆角带字）/xgimi_voice_input_blue.png（2048×2048，蓝色版）/g' "$f"
+            sed -i 's/图标版/蓝图标版/g' "$f"
+            sed -i 's/无ICON版/无图标版/g' "$f"
+          done
+          grep -n '21bd4e7d\|156576\|蓝图标版' docs/v4.5.md | head -10
+
+      - name: Commit
+        run: |
+          set -e
+          git rm -f .github/workflows/replace-icon-blue.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "nothing"; else
+            git commit -m "feat(icon): 换用蓝色版图标（2048×2048 源图）并更新 v4.5 标识信息"
+            git push
+          fi
