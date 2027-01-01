@@ -1,0 +1,62 @@
+name: fix-release-asset
+
+on:
+  push:
+    paths:
+      - '.github/workflows/fix-release-asset.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Rewrite release asset and notes
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          curl -fsSL -o "极米Z4X语音输入法_V4.5.apk" "https://aka.doubaocdn.com/s/hn9SGvQt4d"
+          md5sum "极米Z4X语音输入法_V4.5.apk"
+          python3 - <<'PY'
+          import json, os, urllib.parse, urllib.request
+          token = os.environ['GH_TOKEN']
+          repo = 'stjingyublue/tv-voice-ime'
+          api = 'https://api.github.com/repos/' + repo
+          hdr = {'Authorization': 'token ' + token, 'Accept': 'application/vnd.github+json', 'User-Agent': 'rel-fix'}
+          rel = json.load(urllib.request.urlopen(urllib.request.Request(api + '/releases/tags/v4.5', headers=hdr)))
+          for a in rel.get('assets', []):
+              req = urllib.request.Request(api + '/releases/assets/' + str(a['id']), method='DELETE', headers=hdr)
+              urllib.request.urlopen(req)
+              print('deleted asset', a.get('name'))
+          name = '极米Z4X语音输入法_V4.5.apk'
+          data = open(name, 'rb').read()
+          up = 'https://uploads.github.com/repos/' + repo + '/releases/' + str(rel['id']) + '/assets?name=' + urllib.parse.quote(name)
+          h2 = dict(hdr); h2['Content-Type'] = 'application/octet-stream'
+          req = urllib.request.Request(up, data=data, method='POST', headers=h2)
+          out = json.load(urllib.request.urlopen(req))
+          print('uploaded', out.get('name'), out.get('size'), out.get('browser_download_url'))
+          body = rel.get('body') or ''
+          body = body.replace('C157F636DB82E40DC54D88FE1D26386F', 'C8DEFC1E4939B662AAD44322ABBC9B5F')
+          body = body.replace('- \u7b7e\u540d\uff1adebug.keystore', '- \u684c\u9762\u663e\u793a\u540d\uff1a\u6781\u7c73Z4X\u8bed\u97f3\u8f93\u5165\u6cd5\n- \u7b7e\u540d\uff1adebug.keystore')
+          payload = json.dumps({'body': body}).encode('utf-8')
+          h3 = dict(hdr); h3['Content-Type'] = 'application/json'
+          req = urllib.request.Request(api + '/releases/' + str(rel['id']), data=payload, method='PATCH', headers=h3)
+          res = json.load(urllib.request.urlopen(req))
+          print('notes updated, name=', res.get('name'))
+          PY
+
+      - name: Commit
+        run: |
+          set -e
+          git rm -f .github/workflows/fix-release-asset.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && echo nothing || git commit -m "chore(ci): drop one-shot release-asset-fix workflow"
+          git push || true
