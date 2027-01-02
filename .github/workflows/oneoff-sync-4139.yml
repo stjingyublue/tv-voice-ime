@@ -1,0 +1,70 @@
+name: oneoff-sync-v4139
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: fetch assets
+        run: |
+          set -e
+          curl -sSL -o /tmp/src.zip https://aka.doubaocdn.com/s/c8qtaU8GtD
+          curl -sSL -o /tmp/app.apk https://aka.doubaocdn.com/s/iWzVpSznA3
+          ls -l /tmp/src.zip /tmp/app.apk
+          rm -rf /tmp/src && mkdir -p /tmp/src
+          unzip -q /tmp/src.zip -d /tmp/src
+          test -f /tmp/src/AndroidManifest.xml
+          grep -n versionName /tmp/src/AndroidManifest.xml
+
+      - name: apply source
+        run: |
+          set -e
+          cp -rf /tmp/src/src /tmp/src/res /tmp/src/assets .
+          cp -f /tmp/src/AndroidManifest.xml .
+          cp -f /tmp/src/build.sh /tmp/src/debug.keystore /tmp/src/NOTICE.md .
+          mkdir -p docs
+          cp -f /tmp/src/docs/release-v4.13.9.md docs/
+          python3 /tmp/src/tools/fix_readme.py
+          echo "--- manifest ---"
+          grep -n 'versionName\|versionCode' AndroidManifest.xml
+          echo "--- placeholder ---"
+          grep -c 'YOUR_BAIDU_API_KEY' src/com/xgimiZ4xp/voiceime/VoiceIME.java
+          echo "--- leak check (expect none) ---"
+          grep -rl 'wRHXquWE7kVlXaQOcqiFUPbi\|PAvBSK0H6N9zb0Fg6UlJoK2qnhBT83rP\|DCjE3FEk0LrOJBF7fcScGiuJrxYsGrlJ' . || echo "no secret found"
+
+      - name: commit
+        run: |
+          set -e
+          git config user.name "stjingyublue"
+          git config user.email "stjingyublue@users.noreply.github.com"
+          git add -A
+          git commit -m "release: v4.13.9 (104) 源码同步；AK/SK 仍为占位符" || echo "nothing to commit"
+          git push origin HEAD:main
+
+      - name: drop old release and publish v4.13.9
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          gh release delete v4.13.8 --yes --cleanup-tag || echo "v4.13.8 not found"
+          git tag -f v4.13.9
+          git push -f origin v4.13.9
+          gh release create v4.13.9 "/tmp/app.apk#XGIMI-Z4X-VoiceIME-v4.13.9.apk" --title "极米Z4X语音输入法_V4.13.9" --notes-file docs/release-v4.13.9.md
+
+      - name: self delete
+        run: |
+          git rm -f .github/workflows/oneoff-sync-4139.yml || true
+          git commit -m "chore: remove one-off workflow" || true
+          git push origin HEAD:main || true
