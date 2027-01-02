@@ -1,0 +1,47 @@
+name: release-4.12.7
+
+on:
+  push:
+    paths:
+      - '.github/release-trigger'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Download and verify APK
+        run: |
+          set -e
+          curl -L --fail --retry 3 -o /tmp/vk.apk "https://aka.doubaocdn.com/s/V0AJpOVych"
+          ls -l /tmp/vk.apk
+          md5sum /tmp/vk.apk
+          test "$(md5sum /tmp/vk.apk | cut -d' ' -f1)" = "cb97ba1a092b45405e4d9a24d7534368"
+          cp /tmp/vk.apk "XGIMI-Z4X-VoiceIME-v4.12.7.apk"
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          gh release create v4.12.7 \
+            --target main \
+            --title "极米Z4X语音输入法_V4.12.7" \
+            --notes-file docs/release-v4.12.7.md \
+            "XGIMI-Z4X-VoiceIME-v4.12.7.apk"
+
+      - name: Remove one-off workflow
+        run: |
+          set -e
+          rm -f .github/workflows/release-4.12.7.yml .github/release-trigger
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "ci: v4.12.7 release published, drop one-off workflow" || echo "no changes"
+          git push origin HEAD:main
