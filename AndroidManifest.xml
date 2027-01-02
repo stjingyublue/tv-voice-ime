@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.xgimiZ4xp.voiceime"
-    android:versionCode="94"
-    android:versionName="4.12.7">
+    android:versionCode="103"
+    android:versionName="4.13.8">
 
     <uses-sdk android:minSdkVersion="18" android:targetSdkVersion="18" />
 
@@ -12,6 +12,9 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <!-- v4.13.0：读写 /sdcard/voiceime/asr.json -->
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
 
     <application
         android:label="极米Z4X语音输入法"
@@ -43,6 +46,21 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".ApiSettingsActivity"
+            android:label="语音 API 设置"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:theme="@android:style/Theme.NoTitleBar" />
+
+        <activity
+            android:name=".AsrJsonEditorActivity"
+            android:label="asr.json 编辑"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:windowSoftInputMode="adjustResize|stateHidden"
+            android:theme="@android:style/Theme.NoTitleBar" />
 
         <activity
             android:name=".TestActivity"
