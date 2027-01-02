@@ -1,0 +1,49 @@
+name: oneoff-fix-v4139
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - name: checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: readme
+        run: |
+          set -e
+          curl -sSL -o /tmp/pkg.zip https://aka.doubaocdn.com/s/V28DxJH5ll
+          rm -rf /tmp/pkg && mkdir -p /tmp/pkg
+          unzip -q /tmp/pkg.zip -d /tmp/pkg
+          ls -l /tmp/pkg/README.md
+          cp -f /tmp/pkg/README.md .
+          grep -n 'v4.13.9' README.md | head -3
+          git config user.name "stjingyublue"
+          git config user.email "stjingyublue@users.noreply.github.com"
+          git add README.md
+          git commit -m "docs: README 版本表加入 v4.13.9 与密钥安全说明" || echo "nothing to commit"
+          git push origin HEAD:main
+
+      - name: rename asset
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          curl -sSL -o "/tmp/XGIMI-Z4X-VoiceIME-v4.13.9.apk" https://aka.doubaocdn.com/s/iWzVpSznA3
+          md5sum "/tmp/XGIMI-Z4X-VoiceIME-v4.13.9.apk"
+          gh release delete-asset v4.13.9 app.apk --yes || echo "asset app.apk not found"
+          gh release upload v4.13.9 "/tmp/XGIMI-Z4X-VoiceIME-v4.13.9.apk" --clobber
+
+      - name: self delete
+        run: |
+          git rm -f .github/workflows/oneoff-fix-v4139.yml || true
+          git commit -m "chore: remove one-off workflow" || true
+          git push origin HEAD:main || true
