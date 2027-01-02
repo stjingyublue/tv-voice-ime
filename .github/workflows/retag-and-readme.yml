@@ -1,0 +1,50 @@
+name: retag-and-readme
+
+on:
+  push:
+    paths:
+      - '.github/retag-trigger'
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Update README version table and clean .github
+        run: |
+          set -e
+          python3 - <<'PY'
+          import io
+          p = 'README.md'
+          s = io.open(p, encoding='utf-8').read()
+          old = '| v4.6.3 | 61 | 当前测试版'
+          new = '| v4.12.7 | 94 | 当前发布版：语音 + 文字编辑 + 26 键拼音（剪贴板胶囊、自绘麦克风提示、实体键选焦修复） |\n| v4.6.3 | 61 | 拼音两档'
+          if old in s:
+              s = s.replace(old, new, 1)
+          else:
+              print('anchor not found, skip')
+          io.open(p, 'w', encoding='utf-8').write(s)
+          PY
+          rm -f .github/workflows/retag-and-readme.yml .github/retag-trigger
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "docs: README 版本表补上 v4.12.7，清理一次性 workflow" || echo "no changes"
+          git push origin HEAD:main
+
+      - name: Move tag v4.12.7 to cleaned commit
+        run: |
+          set -e
+          git tag -f v4.12.7 HEAD
+          git push -f origin refs/tags/v4.12.7
+
+      - name: Verify
+        run: |
+          git rev-parse HEAD
+          git ls-tree --name-only HEAD | tr '\n' ' '
