@@ -62,8 +62,8 @@ import javax.net.ssl.X509TrustManager;
 public class VoiceIME extends InputMethodService {
 
     static final String TAG = "VKIME";
-    static final String AK = "wRHXquWE7kVlXaQOcqiFUPbi";
-    static final String SK = "DCjE3FEk0LrOJBF7fcScGiuJrxYsGrlJ";
+    static final String AK = "YOUR_BAIDU_API_KEY";
+    static final String SK = "YOUR_BAIDU_SECRET_KEY";
     static final String SP = "vkime_prefs";
 
     static final int PADX = 20;         // 面板左右内边距（px），键盘行的可用宽度据此计算
