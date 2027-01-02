@@ -62,6 +62,7 @@ import javax.net.ssl.X509TrustManager;
 public class VoiceIME extends InputMethodService {
 
     static final String TAG = "VKIME";
+    // 出厂默认值只放占位符：真实 AK/SK 一律来自 /sdcard/voiceime/asr.json（v4.13.9 起源码/APK 不再带真值）
     static final String AK = "YOUR_BAIDU_API_KEY";
     static final String SK = "YOUR_BAIDU_SECRET_KEY";
     static final String SP = "vkime_prefs";

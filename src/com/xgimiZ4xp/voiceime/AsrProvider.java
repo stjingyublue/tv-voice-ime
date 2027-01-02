@@ -106,6 +106,7 @@ public class AsrProvider {
         public String provider = "";
         public int code;
         public String msg = "";
+        public boolean badToken;      // v4.13.9：token 被作废（3302），需要重换
         public String chain = "";     // 失败时的尝试链，如 "百度短语音:超时  OpenAI兼容:401"
     }
 
@@ -134,7 +135,7 @@ public class AsrProvider {
         }
     }
 
-    /** 取整份配置 JSON：没存过就落一份默认的（默认百度沿用原来的 AK/SK，保证不改也能说话） */
+    /** 取整份配置 JSON：没存过就落一份默认的（百度那条出厂只有占位符，真值从 asr.json 读） */
     public static String cfgJson(Context c) {
         String s = null;
         try { s = sp(c).getString(K_CFG, null); } catch (Throwable t) { s = null; }
@@ -182,7 +183,7 @@ public class AsrProvider {
         return o;
     }
 
-    /** 默认三家：百度（沿用旧 AK/SK） → OpenAI 兼容（Key 空） → 本地 whisper（停用） */
+    /** 默认三家：百度（占位符占位，真值读 asr.json） → OpenAI 兼容（Key 空） → 本地 whisper（停用） */
     public static String defaultCfg() {
         JSONArray arr = new JSONArray();
         JSONObject b = prof("百度短语音", "baidu", true, 1, DEF_BAIDU, "", VoiceIME.AK, VoiceIME.SK, "pcm", "zh");
@@ -376,6 +377,17 @@ public class AsrProvider {
     // ------------------------------------------------------------------
 
     static R baidu(Context c, P p, byte[] pcm, int rate, boolean silent) throws Exception {
+        R r = baiduSend(c, p, pcm, rate, silent);
+        if (!silent && r.badToken) {
+            // v4.13.9：重置 AK/SK 后百度会把旧 token 作废，这里清缓存重取一次再试，用户不用管
+            Log.w(TAG, "百度 token 已失效（3302），清缓存重新换票后重试一次");
+            baiduDropToken(c, p);
+            r = baiduSend(c, p, pcm, rate, silent);
+        }
+        return r;
+    }
+
+    static R baiduSend(Context c, P p, byte[] pcm, int rate, boolean silent) throws Exception {
         R r = new R();
         String tok = baiduToken(c, p);
         if (tok == null || tok.length() == 0) {
@@ -433,6 +445,7 @@ public class AsrProvider {
         }
         if (err == 3302 || err == 3303 || err == 3304 || err == 3307
                 || err == 3309 || err == 3310 || err == 3311) {
+            if (err == 3302) r.badToken = true;
             r.msg = "鉴权/额度错误 err_no=" + err + " " + resp.optString("err_msg", "");
             return r;
         }
@@ -440,11 +453,32 @@ public class AsrProvider {
         return r;
     }
 
-    /** 百度 token：按 provider 名字缓存，默认有效期 30 天，提前 60 秒续期 */
+    /** provider 的 AK/SK 指纹：换了密钥就换一套缓存，不抱着旧 token 不放（v4.13.9） */
+    static String keyPrint(P p) {
+        String k = p.key == null ? "" : p.key;
+        String s = p.secret == null ? "" : p.secret;
+        return Integer.toHexString((k + "|" + s).hashCode());
+    }
+
+    /** 丢掉某个 provider 的 token 缓存（带指纹的新键 + 老版本留下无指纹的旧键一起清） */
+    static void baiduDropToken(Context c, P p) {
+        String fp = keyPrint(p);
+        sp(c).edit()
+                .remove(K_TOKEN + p.name).remove(K_TOKEN_EXP + p.name)
+                .remove(K_TOKEN + p.name + "_" + fp).remove(K_TOKEN_EXP + p.name + "_" + fp)
+                .commit();
+    }
+
+    /** 百度 token：按 provider 名字 + AK/SK 指纹缓存，有效期 30 天，提前 60 秒续期 */
     static String baiduToken(Context c, P p) throws Exception {
-        String ck = K_TOKEN + p.name;
-        String ek = K_TOKEN_EXP + p.name;
+        String fp = keyPrint(p);
+        String ck = K_TOKEN + p.name + "_" + fp;
+        String ek = K_TOKEN_EXP + p.name + "_" + fp;
         SharedPreferences prefs = sp(c);
+        // 清掉 v4.8 时代留下的全局 token 缓存，免得和新键混淆（v4.13.9）
+        if (prefs.contains("token") || prefs.contains("exp")) {
+            prefs.edit().remove("token").remove("exp").commit();
+        }
         String t = prefs.getString(ck, null);
         long exp = prefs.getLong(ek, 0);
         if (t != null && t.length() > 0 && exp > System.currentTimeMillis() + 60000) return t;
@@ -465,7 +499,7 @@ public class AsrProvider {
         }
         long expIn = r.optLong("expires_in", 2592000);
         prefs.edit().putString(ck, t).putLong(ek, System.currentTimeMillis() + expIn * 1000L).commit();
-        Log.i(TAG, "token 已更新（" + p.name + "），有效期 " + expIn + "s");
+        Log.i(TAG, "token 已更新（" + p.name + "，fp=" + fp + "），有效期 " + expIn + "s");
         return t;
     }
 

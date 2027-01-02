@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.xgimiZ4xp.voiceime"
-    android:versionCode="103"
-    android:versionName="4.13.8">
+    android:versionCode="104"
+    android:versionName="4.13.9">
 
     <uses-sdk android:minSdkVersion="18" android:targetSdkVersion="18" />
 

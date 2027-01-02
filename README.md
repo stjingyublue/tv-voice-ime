@@ -21,7 +21,8 @@
 
 | 版本 | versionCode | 说明 |
 | --- | --- | --- |
-| v4.13.8 | 103 | 当前发布版：语音 + 文字编辑 + 26 键拼音 + 语音 API 设置页（asr.json 统一放 `/sdcard/voiceime/`） |
+| v4.13.9 | 104 | 当前发布版：百度 token 缓存按 AK/SK 指纹区分（换密钥自动重取）+ 3302 自动重换票重试；源码与 APK 不含真实 AK/SK |
+| v4.13.8 | 103 | 语音 + 文字编辑 + 26 键拼音 + 语音 API 设置页（asr.json 统一放 `/sdcard/voiceime/`） |
 | v4.12.7 | 94 | 上一发布版：剪贴板胶囊、自绘麦克风提示、实体键选焦修复 |
 | v4.6.3 | 61 | 26 键 QWERTY + 5 万词库 + 上屏按音节扣减 |
 | v4.5 | 57 | 回滚基线：只有语音 + 文字编辑，无拼音，稳定可用 |
@@ -68,6 +69,12 @@
 - 用电脑改：`adb push asr.json /sdcard/voiceime/asr.json` 直接推进去即可（该目录在应用启动时由内置 gmsu 提权到 0777，不需要 root shell）；推完在编辑页按【恢复原来的】/【保存并生效】任一次即可重新加载，或直接重进设置页。
 - 目录为空时会自动从旧位置 `/sdcard/asr.json` 复制一份进来（旧文件保留、不删）；【导入】找不到新目录的文件时也会回退读旧位置。
 
+## 密钥与安全（v4.13.9 起）
+
+源码和 APK 里都不含真实 AK/SK，出厂默认值只是占位符 `YOUR_BAIDU_API_KEY` / `YOUR_BAIDU_SECRET_KEY`。
+真实凭据放在 `/sdcard/voiceime/asr.json` 的 `key` / `secret` 字段里，自己填，填完在【语音 API 设置】里按【保存并生效】。
+因此首次安装若不填凭据，语音识别会提示「取 token 失败（检查 AK/SK）」，这是预期行为。
+
 ## 已知限制
 
 - 词库超过约 6 万条时，设备的 AOSP 拼音解码器 `openDecoder` 会返回 false，所以停在 5 万条。
@@ -80,7 +87,7 @@
 ```bash
 adb connect <设备IP>:5555
 adb shell ime set com.sohu.inputmethod.sogou.tv/.SogouIME     # 先切到别的输入法，避免装的时候冲突
-adb push 极米Z4X语音输入法_V4.13.8.apk /data/local/tmp/v.apk
+adb push 极米Z4X语音输入法_V4.13.9.apk /data/local/tmp/v.apk
 adb shell pm install -r /data/local/tmp/v.apk
 adb shell "settings put secure enabled_accessibility_services 'com.xgimi.duertts/com.xgimi.duertts.MonitorService:com.xgimiZ4xp.voiceime/com.xgimiZ4xp.voiceime.PanelKeyService'"
 adb shell settings put secure accessibility_enabled 1
