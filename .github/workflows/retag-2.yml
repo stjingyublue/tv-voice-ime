@@ -1,0 +1,30 @@
+name: retag-2
+
+on:
+  push:
+    paths:
+      - '.github/retag2-trigger'
+
+permissions:
+  contents: write
+
+jobs:
+  retag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Clean up and retag
+        run: |
+          set -e
+          rm -f .github/workflows/retag-2.yml .github/retag2-trigger
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "docs: 修正 README 版本表重复描述，清理一次性 workflow" || echo "no changes"
+          git push origin HEAD:main
+          git tag -f v4.12.7 HEAD
+          git push -f origin refs/tags/v4.12.7
+          git rev-parse HEAD

@@ -22,7 +22,7 @@
 | 版本 | versionCode | 说明 |
 | --- | --- | --- |
 | v4.12.7 | 94 | 当前发布版：语音 + 文字编辑 + 26 键拼音（剪贴板胶囊、自绘麦克风提示、实体键选焦修复） |
-| v4.6.3 | 61 | 拼音两档：拼音两档 + 26 键 QWERTY + rime-ice 5 万词库 + 上屏按音节扣减 |
+| v4.6.3 | 61 | 26 键 QWERTY + 5 万词库 + 上屏按音节扣减 |
 | v4.5 | 57 | 回滚基线：只有语音 + 文字编辑，无拼音，稳定可用 |
 
 `v4.5` 是刻意保留的干净基线。以后拼音这条支线改坏了，直接装回 v4.5 的 APK 即可，语音和编辑功能不受影响。
@@ -31,7 +31,7 @@
 
 1. **语音输入**：按住遥控【语音键】说话 → 松手 → 走百度短语音识别 → `commitText` 直接落字。需要联网，不上传音频以外的任何内容。
 2. **文字编辑**（一直都有，v4.6 没动过）：
-   - 【菜单】胶囊：选择、全选、复制、剪切、粘贴、历史
+   - 【菜单】胶囊：选择、全选、复制、剪切、粘贴、剪贴板
    - 方向键：左右移光标 ±1，上下移动 ±8；按列对齐跳格
    - 内部剪贴板：复制/剪切的内容留在面板里，可以多次粘贴
 3. **拼音输入**（v4.6 新增，并联，默认关）：
@@ -53,7 +53,7 @@
 ```bash
 adb connect <设备IP>:5555
 adb shell ime set com.sohu.inputmethod.sogou.tv/.SogouIME     # 先切到别的输入法，避免装的时候冲突
-adb push 极米Z4X语音输入法_v4.6.3.apk /data/local/tmp/v.apk
+adb push 极米Z4X语音输入法_V4.12.7.apk /data/local/tmp/v.apk
 adb shell pm install -r /data/local/tmp/v.apk
 adb shell "settings put secure enabled_accessibility_services 'com.xgimi.duertts/com.xgimi.duertts.MonitorService:com.xgimiZ4xp.voiceime/com.xgimiZ4xp.voiceime.PanelKeyService'"
 adb shell settings put secure accessibility_enabled 1
@@ -85,7 +85,7 @@ src/com/xgimiZ4xp/voiceime/SylTable.java        音节表，用于上屏扣减
 src/com/xgimiZ4xp/voiceime/PanelKeyService.java 无障碍按键过滤（保活自愈）
 src/com/android/inputmethod/pinyin/…            AOSP JNI 接口类（类名写死，不能改）
 assets/pinyin/libpinyinime.so                   AOSP 拼音解码器（armv7）
-assets/pinyin/dict_pinyin.dat                    rime-ice 5 万词条
+assets/pinyin/dict_pinyin.dat                   rime-ice 5 万词条
 res/                                            图标与布局资源
 ```
 
