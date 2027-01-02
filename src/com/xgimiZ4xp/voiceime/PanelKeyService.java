@@ -151,6 +151,34 @@ public class PanelKeyService extends AccessibilityService {
             return false;
         }
 
+        // v4.13.3：语音 API 设置页在前台时，方向键/确认键直接交给设置页自己处理。
+        // 这条通道和输入法面板完全一样（无障碍里拦到键再转派），
+        // 既绕开"这台机的 Activity 窗口收不到遥控 DPAD"的问题，
+        // 也避免输入法误判面板还活跃、把设置页的键吃掉。
+        if (ApiSettingsActivity.isShowing()) {
+            if (ApiSettingsActivity.isNavKey(kc) || kc == KeyEvent.KEYCODE_BACK) {
+                if (act == KeyEvent.ACTION_DOWN) {
+                    Log.i(VoiceIME.TAG, "设置页按键=" + kc);
+                    ApiSettingsActivity.remoteKey(kc);
+                }
+                return true;   // 上抬也一并吞掉，别漏给系统
+            }
+        }
+
+        // v4.13.5：asr.json 编辑页同样走这条转派通道。
+        // 但编辑条在场（或输入法面板已弹出）时要放行，否则用不了【菜单】胶囊的复制/粘贴。
+        if (AsrJsonEditorActivity.isShowing()) {
+            if (AsrJsonEditorActivity.passThrough()) {
+                // 不吞，往下走：交给 EditText / 输入法面板
+            } else if (kc == KeyEvent.KEYCODE_BACK || AsrJsonEditorActivity.isNavKey(kc)) {
+                if (act == KeyEvent.ACTION_DOWN) {
+                    Log.i(VoiceIME.TAG, "asr编辑页按键=" + kc);
+                    AsrJsonEditorActivity.remoteKey(kc);
+                }
+                return true;
+            }
+        }
+
         VoiceIME me = VoiceIME.inst;
         if (me == null || !me.isPanelActive()) return false;
 

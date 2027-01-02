@@ -92,7 +92,7 @@ public class TestActivity extends Activity {
         });
 
         Button kb = new Button(this);
-        kb.setText("切到搜狗键盘");
+        kb.setText("切到系统输入法");
         kb.setTextSize(20);
         kb.setAllCaps(false);
         kb.setOnClickListener(new android.view.View.OnClickListener() {
@@ -101,26 +101,9 @@ public class TestActivity extends Activity {
                 new Thread(new Runnable() { public void run() {
                     final String out = VkRoot.run("imekey");
                     runOnUiThread(new Runnable() { public void run() {
-                        tip.setText("切到搜狗键盘：" + out);
+                        tip.setText("切到系统输入法：" + out);
                     }});
                 }}).start();
-            }
-        });
-
-        Button hud = new Button(this);
-        hud.setText("试『语音输入中』提示");
-        hud.setTextSize(20);
-        hud.setAllCaps(false);
-        hud.setOnClickListener(new android.view.View.OnClickListener() {
-            public void onClick(android.view.View v) {
-                if (VoiceIME.inst == null) { tip.setText("输入法还没起来，先点一下输入框"); return; }
-                VoiceIME.inst.showVoiceHud(true);
-                tip.setText("已弹出蓝色闪烁提示（2.5 秒后自动撤销）");
-                new android.os.Handler(getMainLooper()).postDelayed(new Runnable() {
-                    public void run() {
-                        if (VoiceIME.inst != null) VoiceIME.inst.hideVoiceHud();
-                    }
-                }, 2500);
             }
         });
 
@@ -132,10 +115,6 @@ public class TestActivity extends Activity {
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lpk.setMargins(24, 0, 0, 0);
         bar.addView(kb, lpk);
-        LinearLayout.LayoutParams lph = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lph.setMargins(24, 0, 0, 0);
-        bar.addView(hud, lph);
         LinearLayout.LayoutParams lp4 = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lp4.setMargins(0, 20, 0, 8);

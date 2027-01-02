@@ -250,13 +250,13 @@ public class VoiceIME extends InputMethodService {
     }
 
     // 切到搜狗 TV 键盘（走设备内 adb 桥 ime set，一次到位，不用遥控去点系统对话框）
-    // 面板上的"键盘"键：切到搜狗键盘，同时进入键盘模式（解冻系统极米语音）
+    // 面板上的"键盘"键：切到系统输入法，同时进入键盘模式（解冻系统极米语音）
     void switchIme() {
         panelVisible = false;
         panelShown = false;
         sysVoiceFrozen = false;
-        Log.i(TAG, "切到搜狗键盘（键盘模式）");
-        setStatus("正在切换到搜狗键盘…");
+        Log.i(TAG, "切到系统输入法（键盘模式）");
+        setStatus("正在切换到系统输入法…");
         new Thread(new Runnable() { public void run() {
             String m = VkRoot.run("mode0");
             Log.i(TAG, "写模式=键盘 " + m);
@@ -2355,6 +2355,8 @@ public class VoiceIME extends InputMethodService {
     }
 
     // ---------------- 识别 ----------------
+    // v4.13.0：只把"送识别"这一步换成 AsrProvider（可轮换多家），
+    // 前面的录音/VAD 与后面的 commit 落字一行没改。
     void send(final byte[] pcm) {
         sendCount++;
         final int idx = sendCount;
@@ -2362,38 +2364,19 @@ public class VoiceIME extends InputMethodService {
         Thread t = new Thread(new Runnable() {
             public void run() {
                 try {
-                    String tok = token();
-                    JSONObject o = new JSONObject();
-                    o.put("format", "pcm");
-                    o.put("rate", RATE);
-                    o.put("channel", 1);
-                    o.put("cuid", "xgimi-z4x-ime");
-                    o.put("token", tok);
-                    o.put("len", pcm.length);
-                    o.put("speech", Base64.encodeToString(pcm, Base64.NO_WRAP));
-                    String resp = post("https://vop.baidu.com/server_api", o.toString());
-                    Log.i(TAG, "resp=" + resp);
-                    JSONObject r = new JSONObject(resp);
-                    int err = r.optInt("err_no", -999);
-                    if (err == 0) {
-                        JSONArray arr = r.optJSONArray("result");
-                        String txt = (arr != null && arr.length() > 0) ? arr.getString(0) : "";
-                        if (txt != null && txt.length() > 0) {
-                            commit(txt);
-                            setStatus("已输入：" + txt);
-                        } else {
-                            setStatus("没听懂，再说一次");
-                            h.post(new Runnable() { public void run() { hideVoiceHud(); } });
-                        }
-                    } else if (err == 3301) {
-                        setStatus("音频质量差，再说一次");
+                    AsrProvider.R r = AsrProvider.recognize(VoiceIME.this, pcm, RATE);
+                    if (r.ok && r.text != null && r.text.length() > 0) {
+                        commit(r.text);
+                        setStatus("已输入：" + r.text);
                     } else {
-                        setStatus("识别失败 err_no=" + err + " " + r.optString("err_msg"));
+                        String m = r.msg == null || r.msg.length() == 0 ? "识别失败" : r.msg;
+                        setStatus(m);
                         h.post(new Runnable() { public void run() { hideVoiceHud(); } });
                     }
                 } catch (Throwable e) {
                     Log.e(TAG, "识别异常", e);
                     setStatus("识别异常：" + e.getMessage());
+                    h.post(new Runnable() { public void run() { hideVoiceHud(); } });
                 }
             }
         });
@@ -2401,7 +2384,9 @@ public class VoiceIME extends InputMethodService {
     }
 
     void commit(final String raw) {
-        final String txt = stripPunct(raw);
+        // v4.13.0：标点开关。默认仍是老手感（剥掉标点）；
+        // 打开开关后保留原样，主要是给 OpenAI 兼容那类会返回英文标点/大小写的接口用。
+        final String txt = AsrProvider.punctKeep(this) ? AsrProvider.clean(raw) : stripPunct(raw);
         if (txt.length() == 0) { setStatus("识别结果只有标点，已丢弃"); return; }
         h.post(new Runnable() { public void run() {
             // v4.6：语音结果直接落字；如果拼音串还没上屏，先把它清掉，避免组合残留在面板上。
@@ -2420,81 +2405,6 @@ public class VoiceIME extends InputMethodService {
         }});
     }
 
-    // ---------------- 网络 ----------------
-    String token() throws Exception {
-        SharedPreferences sp = getSharedPreferences(SP, MODE_PRIVATE);
-        String t = sp.getString("token", null);
-        long exp = sp.getLong("exp", 0);
-        if (t != null && exp > System.currentTimeMillis() + 60000) return t;
-        String url = "https://aip.baidubce.com/oauth/2.0/token"
-                + "?grant_type=client_credentials"
-                + "&client_id=" + URLEncoder.encode(AK, "UTF-8")
-                + "&client_secret=" + URLEncoder.encode(SK, "UTF-8");
-        String resp = post(url, "");
-        JSONObject r = new JSONObject(resp);
-        t = r.optString("access_token", null);
-        if (t == null || t.length() == 0) throw new RuntimeException("取 token 失败: " + resp);
-        long expIn = r.optLong("expires_in", 2592000);
-        sp.edit().putString("token", t)
-                .putLong("exp", System.currentTimeMillis() + expIn * 1000L).commit();
-        Log.i(TAG, "token 已更新，有效期 " + expIn + "s");
-        return t;
-    }
-
-    String post(String urlStr, String body) throws Exception {
-        try {
-            return post0(urlStr, body, false);
-        } catch (javax.net.ssl.SSLException e) {
-            Log.w(TAG, "TLS 默认失败，改用宽松信任重试: " + e);
-            return post0(urlStr, body, true);
-        }
-    }
-
-    String post0(String urlStr, String body, boolean trustAll) throws Exception {
-        URL u = new URL(urlStr);
-        HttpURLConnection conn = (HttpURLConnection) u.openConnection();
-        if (conn instanceof HttpsURLConnection) {
-            HttpsURLConnection hs = (HttpsURLConnection) conn;
-            SSLContext ctx;
-            try { ctx = SSLContext.getInstance("TLSv1.2"); }
-            catch (Throwable t) { ctx = SSLContext.getInstance("TLS"); }
-            if (trustAll) {
-                ctx.init(null, new TrustManager[]{new X509TrustManager() {
-                    public void checkClientTrusted(X509Certificate[] c, String a) { }
-                    public void checkServerTrusted(X509Certificate[] c, String a) { }
-                    public X509Certificate[] getAcceptedIssuers() { return new X509Certificate[0]; }
-                }}, new java.security.SecureRandom());
-                hs.setHostnameVerifier(new HostnameVerifier() {
-                    public boolean verify(String h, SSLSession s) { return true; }
-                });
-            } else {
-                ctx.init(null, null, null);
-            }
-            hs.setSSLSocketFactory(ctx.getSocketFactory());
-        }
-        conn.setConnectTimeout(15000);
-        conn.setReadTimeout(30000);
-        conn.setRequestMethod("POST");
-        conn.setDoOutput(true);
-        conn.setRequestProperty("Content-Type", "application/json");
-        byte[] data = body.getBytes("UTF-8");
-        conn.setFixedLengthStreamingMode(data.length);
-        OutputStream os = conn.getOutputStream();
-        os.write(data);
-        os.flush();
-        os.close();
-        int code = conn.getResponseCode();
-        InputStream in = code >= 400 ? conn.getErrorStream() : conn.getInputStream();
-        ByteArrayOutputStream bo = new ByteArrayOutputStream();
-        byte[] tmp = new byte[2048];
-        int n;
-        while ((n = in.read(tmp)) > 0) bo.write(tmp, 0, n);
-        in.close();
-        conn.disconnect();
-        String s = new String(bo.toByteArray(), "UTF-8");
-        Log.i(TAG, "HTTP " + code + " <- " + urlStr);
-        return s;
-    }
 
     // ---------------- v4.8 拼音态语音提示（蓝色：麦克风 + 语音输入中…）----------------
     // v4.9.3：不用独立浮窗了（老固件会把 TYPE_PHONE 浮窗收掉/不合成），

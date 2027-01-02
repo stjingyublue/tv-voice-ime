@@ -21,7 +21,8 @@
 
 | 版本 | versionCode | 说明 |
 | --- | --- | --- |
-| v4.12.7 | 94 | 当前发布版：语音 + 文字编辑 + 26 键拼音（剪贴板胶囊、自绘麦克风提示、实体键选焦修复） |
+| v4.13.8 | 103 | 当前发布版：语音 + 文字编辑 + 26 键拼音 + 语音 API 设置页（asr.json 统一放 `/sdcard/voiceime/`） |
+| v4.12.7 | 94 | 上一发布版：剪贴板胶囊、自绘麦克风提示、实体键选焦修复 |
 | v4.6.3 | 61 | 26 键 QWERTY + 5 万词库 + 上屏按音节扣减 |
 | v4.5 | 57 | 回滚基线：只有语音 + 文字编辑，无拼音，稳定可用 |
 
@@ -41,19 +42,45 @@
    - 语音落字时自动清空拼音串
    - 中/英切换、大小写、123 数字页、符符号页，黑底等宽布局
 4. **词库**：rime-ice（雾凇拼音）5 万条，打包在 `assets/pinyin/dict_pinyin.dat`，首次使用解压到应用私有目录。
+5. **语音 API 设置**（v4.13.0 起，v4.13.8 定型）：见下一节。
+
+## 语音 API 设置与 asr.json（v4.13.8）
+
+桌面「输入法切换和设置」页最下面一行【设置语音 API 】进入设置页，遥控器上下选 provider、OK 进入编辑。
+
+内置三家，按 `order` 顺序尝试，失败自动换下一家：
+
+| # | 名称 · 厂商 | 类型 | 默认 endpoint |
+| --- | --- | --- | --- |
+| 1 | 百度短语音 · 百度 | `baidu` | `https://vop.baidu.com/server_api` |
+| 2 | OpenAI兼容 · 硅基流动 | `openai` | `https://api.siliconflow.cn/v1/audio/transcriptions` |
+| 3 | 本地whisper · 本机（默认停用） | `local` | `http://192.168.31.2:8080/inference` |
+
+配置文件路径（v4.13.8 起全部收进同一个目录）：
+
+| 用途 | 路径 |
+| --- | --- |
+| 正在用的配置 | `/sdcard/voiceime/asr.json` |
+| 自动备份（每次保存前存上一版） | `/sdcard/voiceime/asr.json.bak` |
+| 模板（【生成模板】写出） | `/sdcard/voiceime/asr_template.json` |
+
+- 设置页底栏【查看编辑 asr.json】进编辑页：选 provider → 按【确认/OK】进字段表单逐项改 → 【保存并生效】（自动把上一版存成 `.bak`）；另有【查看完整 JSON】【恢复原来的】【返回】。
+- 用电脑改：`adb push asr.json /sdcard/voiceime/asr.json` 直接推进去即可（该目录在应用启动时由内置 gmsu 提权到 0777，不需要 root shell）；推完在编辑页按【恢复原来的】/【保存并生效】任一次即可重新加载，或直接重进设置页。
+- 目录为空时会自动从旧位置 `/sdcard/asr.json` 复制一份进来（旧文件保留、不删）；【导入】找不到新目录的文件时也会回退读旧位置。
 
 ## 已知限制
 
 - 词库超过约 6 万条时，设备的 AOSP 拼音解码器 `openDecoder` 会返回 false，所以停在 5 万条。
 - 拼音面板不接管方向键的焦点跳转逻辑之外的行为，关机菜单、系统权限框等浮层出现时会让出按键。
 - 语音识别依赖百度短语音接口（约 60 秒以内的短语音）。
+- 配置必须放在 `/sdcard/voiceime/`；老版本写在 `/sdcard` 根目录的 asr.json 会被自动复制过来，但根目录那份不会再被读写。
 
 ## 安装
 
 ```bash
 adb connect <设备IP>:5555
 adb shell ime set com.sohu.inputmethod.sogou.tv/.SogouIME     # 先切到别的输入法，避免装的时候冲突
-adb push 极米Z4X语音输入法_V4.12.7.apk /data/local/tmp/v.apk
+adb push 极米Z4X语音输入法_V4.13.8.apk /data/local/tmp/v.apk
 adb shell pm install -r /data/local/tmp/v.apk
 adb shell "settings put secure enabled_accessibility_services 'com.xgimi.duertts/com.xgimi.duertts.MonitorService:com.xgimiZ4xp.voiceime/com.xgimiZ4xp.voiceime.PanelKeyService'"
 adb shell settings put secure accessibility_enabled 1
@@ -79,14 +106,17 @@ bash build.sh     # 产物 voiceime.apk
 ## 源码结构
 
 ```
-src/com/xgimiZ4xp/voiceime/VoiceIME.java        输入法主体：面板、语音、编辑、拼音层
-src/com/xgimiZ4xp/voiceime/PinyinEngine.java    拼音解码器封装（JNI）
-src/com/xgimiZ4xp/voiceime/SylTable.java        音节表，用于上屏扣减
-src/com/xgimiZ4xp/voiceime/PanelKeyService.java 无障碍按键过滤（保活自愈）
-src/com/android/inputmethod/pinyin/…            AOSP JNI 接口类（类名写死，不能改）
-assets/pinyin/libpinyinime.so                   AOSP 拼音解码器（armv7）
-assets/pinyin/dict_pinyin.dat                   rime-ice 5 万词条
-res/                                            图标与布局资源
+src/com/xgimiZ4xp/voiceime/VoiceIME.java           输入法主体：面板、语音、编辑、拼音层
+src/com/xgimiZ4xp/voiceime/AsrProvider.java        语音识别 provider 抽象（baidu / openai / local）+ asr.json 读写
+src/com/xgimiZ4xp/voiceime/ApiSettingsActivity.java  「语音 API 设置」页
+src/com/xgimiZ4xp/voiceime/AsrJsonEditorActivity.java 「查看 / 编辑 asr.json」页
+src/com/xgimiZ4xp/voiceime/PinyinEngine.java       拼音解码器封装（JNI）
+src/com/xgimiZ4xp/voiceime/SylTable.java           音节表，用于上屏扣减
+src/com/xgimiZ4xp/voiceime/PanelKeyService.java    无障碍按键过滤（保活自愈）
+src/com/android/inputmethod/pinyin/…               AOSP JNI 接口类（类名写死，不能改）
+assets/pinyin/libpinyinime.so                      AOSP 拼音解码器（armv7）
+assets/pinyin/dict_pinyin.dat                      rime-ice 5 万词条
+res/                                               图标与布局资源
 ```
 
 ## 许可

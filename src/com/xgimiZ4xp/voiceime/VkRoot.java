@@ -51,6 +51,8 @@ public class VkRoot {
         if ("mode0".equals(action)) return "/system/bin/settings put secure vkime_mode 0";
         if ("mode1".equals(action)) return "/system/bin/settings put secure vkime_mode 1";
         if ("stat".equals(action)) return "/system/bin/settings get secure vkime_mode";
+        // v4.13.8：让 /sdcard/voiceime 变 0777，电脑 adb push 才推得进去
+        if ("chmoddir".equals(action)) return "/system/bin/busybox chmod 777 /sdcard/voiceime";
         return null;
     }
 
@@ -64,6 +66,7 @@ public class VkRoot {
         if ("mode0".equals(action)) return "settings put secure vkime_mode 0";
         if ("mode1".equals(action)) return "settings put secure vkime_mode 1";
         if ("stat".equals(action)) return "settings get secure vkime_mode";
+        if ("chmoddir".equals(action)) return "busybox chmod 777 /sdcard/voiceime";
         return null;
     }
 }
