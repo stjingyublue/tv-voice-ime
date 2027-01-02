@@ -107,6 +107,23 @@ public class TestActivity extends Activity {
             }
         });
 
+        Button hud = new Button(this);
+        hud.setText("试『语音输入中』提示");
+        hud.setTextSize(20);
+        hud.setAllCaps(false);
+        hud.setOnClickListener(new android.view.View.OnClickListener() {
+            public void onClick(android.view.View v) {
+                if (VoiceIME.inst == null) { tip.setText("输入法还没起来，先点一下输入框"); return; }
+                VoiceIME.inst.showVoiceHud(true);
+                tip.setText("已弹出蓝色闪烁提示（2.5 秒后自动撤销）");
+                new android.os.Handler(getMainLooper()).postDelayed(new Runnable() {
+                    public void run() {
+                        if (VoiceIME.inst != null) VoiceIME.inst.hideVoiceHud();
+                    }
+                }, 2500);
+            }
+        });
+
         LinearLayout bar = new LinearLayout(this);
         bar.setOrientation(LinearLayout.HORIZONTAL);
         bar.addView(back, new LinearLayout.LayoutParams(
@@ -115,6 +132,10 @@ public class TestActivity extends Activity {
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lpk.setMargins(24, 0, 0, 0);
         bar.addView(kb, lpk);
+        LinearLayout.LayoutParams lph = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lph.setMargins(24, 0, 0, 0);
+        bar.addView(hud, lph);
         LinearLayout.LayoutParams lp4 = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lp4.setMargins(0, 20, 0, 8);

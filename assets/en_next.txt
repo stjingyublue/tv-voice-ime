@@ -1,0 +1,581 @@
+a lot of	money	826000
+a lot of	people	900000
+a lot of	things	789000
+a lot of	time	863000
+a lot of	work	752000
+all	day	789000
+all	night	752000
+all	of	826000
+all	over	715000
+all	right	863000
+all	the	900000
+all	the time	678000
+and	a	789000
+and	i	863000
+and	it	678000
+and	so	641000
+and	the	900000
+and	then	826000
+and	we	752000
+and	you	715000
+any	idea	715000
+any	more	752000
+any	one	863000
+any	thing	900000
+any	time	826000
+any	way	789000
+are	going	641000
+are	not	826000
+are	so	678000
+are	the	789000
+are	there	715000
+are	they	752000
+are	we	863000
+are	you	900000
+as	a result	826000
+as	far as	789000
+as	long as	715000
+as	much as	752000
+as	soon as possible	900000
+as	well as	863000
+as soon as	i can	826000
+as soon as	possible	900000
+as soon as	you can	863000
+at	all	826000
+at	first	641000
+at	home	752000
+at	last	678000
+at	least	863000
+at	night	715000
+at	once	789000
+at	the	900000
+be	a	900000
+be	able to	826000
+be	back	678000
+be	careful	789000
+be	happy	715000
+be	sure	752000
+be	the	863000
+by	far	863000
+by	now	789000
+by	the way	900000
+by	then	826000
+by	yourself	752000
+can	be	789000
+can	do	752000
+can	get	678000
+can	go	641000
+can	help	567000
+can	i	863000
+can	not	715000
+can	see	604000
+can	we	826000
+can	you	900000
+come	back	863000
+come	from	715000
+come	here	789000
+come	in	826000
+come	on	900000
+come	to	678000
+come	with	752000
+could	be	863000
+could	do	752000
+could	get	715000
+could	go	678000
+could	have	826000
+could	not	789000
+could	see	641000
+could	you	900000
+did	he	678000
+did	i	789000
+did	it	826000
+did	not	900000
+did	she	641000
+did	they	715000
+did	we	752000
+did	you	863000
+do	i	752000
+do	it	826000
+do	not	863000
+do	that	715000
+do	this	678000
+do	we	789000
+do	you	900000
+does	he	752000
+does	it	863000
+does	not	900000
+does	she	715000
+does	that	789000
+does	this	826000
+don't	be	678000
+don't	do	641000
+don't	get	604000
+don't	have	752000
+don't	know	900000
+don't	need	789000
+don't	think	826000
+don't	want	863000
+don't	worry	715000
+first of all	i	900000
+first of all	let	789000
+first of all	we	863000
+first of all	you	826000
+for	a	789000
+for	example	604000
+for	me	826000
+for	now	641000
+for	that	678000
+for	the	900000
+for	this	715000
+for	us	752000
+for	you	863000
+get	a	826000
+get	back	715000
+get	in	678000
+get	it	900000
+get	out	789000
+get	ready	641000
+get	the	863000
+get	up	752000
+go	ahead	789000
+go	back	863000
+go	down	641000
+go	home	715000
+go	on	826000
+go	out	752000
+go	to	900000
+go	with	678000
+good	afternoon	826000
+good	bye	641000
+good	evening	789000
+good	idea	678000
+good	job	715000
+good	luck	752000
+good	morning	900000
+good	night	863000
+good	time	604000
+good morning	all	863000
+good morning	everyone	900000
+good morning	sir	826000
+has	a	863000
+has	already	715000
+has	been	900000
+has	no	789000
+has	not	752000
+has	to	826000
+have	a	900000
+have	a nice	641000
+have	any	678000
+have	been	826000
+have	no	752000
+have	some	715000
+have	to	863000
+have	you	789000
+he	can	752000
+he	did	678000
+he	doesn't	641000
+he	has	826000
+he	is	900000
+he	just	604000
+he	said	715000
+he	was	863000
+he	will	789000
+here	are	863000
+here	i	715000
+here	is	900000
+here	it	752000
+here	we	826000
+here	you	789000
+how	about	715000
+how	are	900000
+how	did	826000
+how	do	863000
+how	long	678000
+how	many	752000
+how	much	789000
+how	old	641000
+how	to	604000
+how are	things	826000
+how are	we	863000
+how are	you	900000
+how much	do	863000
+how much	is	900000
+how much	money	789000
+how much	time	826000
+i	am	900000
+i	can	641000
+i	didn't	345000
+i	don't	604000
+i	guess	419000
+i	have	863000
+i	hope	456000
+i	just	567000
+i	know	789000
+i	like	493000
+i	love	530000
+i	need	715000
+i	should	271000
+i	think	826000
+i	want	752000
+i	was	382000
+i	will	678000
+i	would	308000
+i don't	care	715000
+i don't	have	789000
+i don't	know	900000
+i don't	need	752000
+i don't	think	863000
+i don't	want	826000
+i think	i	715000
+i think	it	863000
+i think	so	900000
+i think	that	826000
+i think	we	752000
+i think	you	789000
+in	a	863000
+in	case	715000
+in	fact	826000
+in	front of	752000
+in	my	641000
+in	order to	789000
+in	the	900000
+in	this	678000
+in	your	604000
+in order to	be	826000
+in order to	do	789000
+in order to	get	863000
+in order to	make	900000
+is	a	900000
+is	it	789000
+is	not	863000
+is	so	641000
+is	that	715000
+is	the	826000
+is	there	678000
+is	this	752000
+is	very	604000
+it	can	789000
+it	does	752000
+it	doesn't	715000
+it	is	900000
+it	just	678000
+it	seems	604000
+it	was	863000
+it	will	826000
+it	would	641000
+just	a	900000
+just	do it	752000
+just	in case	678000
+just	like	863000
+just	now	826000
+just	one	789000
+just	say it	715000
+know	about	678000
+know	how	863000
+know	if	715000
+know	it	789000
+know	more	641000
+know	that	826000
+know	what	900000
+know	you	752000
+let	her	678000
+let	him	715000
+let	it	789000
+let	me	900000
+let	me know	863000
+let	them	752000
+let	us	826000
+let me know	how	789000
+let me know	if	900000
+let me know	what	863000
+let me know	when	826000
+look	at	900000
+look	for	826000
+look	forward to	715000
+look	good	789000
+look	great	752000
+look	like	863000
+make	a	826000
+make	it	863000
+make	it work	752000
+make	money	678000
+make	sense	715000
+make	sure	900000
+make	the	789000
+need	a	863000
+need	help	826000
+need	more	715000
+need	to	900000
+need	you	789000
+need	your help	752000
+nice	day	789000
+nice	job	752000
+nice	to meet you	900000
+nice	to see you	863000
+nice	work	826000
+no	doubt	678000
+no	idea	789000
+no	need	752000
+no	one	826000
+no	problem	900000
+no	thanks	715000
+no	way	863000
+not	a	789000
+not	be	900000
+not	have	826000
+not	so	715000
+not	the	752000
+not	to	863000
+of	a	826000
+of	all	789000
+of	course	900000
+of	her	641000
+of	his	678000
+of	it	715000
+of	the	863000
+of	them	752000
+of course	i	826000
+of course	not	863000
+of course	you can	900000
+on	a	863000
+on	it	678000
+on	my	752000
+on	that	789000
+on	the	900000
+on	this	826000
+on	time	641000
+on	your	715000
+on the other	hand	900000
+on the other	side	863000
+one	day	863000
+one	more	826000
+one	more time	715000
+one	of	900000
+one	thing	789000
+one	time	752000
+one more	day	826000
+one more	thing	863000
+one more	time	900000
+please	find	789000
+please	help	715000
+please	let me know	900000
+please	note	752000
+please	send	863000
+please	tell	826000
+said	he	826000
+said	i	715000
+said	it	863000
+said	she	789000
+said	that	900000
+said	to	678000
+said	you	752000
+see	if	678000
+see	it	752000
+see	that	789000
+see	what	715000
+see	you	900000
+see	you later	863000
+see	you soon	826000
+see you	later	900000
+see you	next time	789000
+see you	soon	863000
+see you	tomorrow	826000
+she	can	752000
+she	doesn't	678000
+she	has	826000
+she	is	900000
+she	just	641000
+she	said	715000
+she	was	863000
+she	will	789000
+should	be	900000
+should	do	789000
+should	have	863000
+should	i	715000
+should	not	826000
+should	we	752000
+should	you	678000
+so	far	752000
+so	good	715000
+so	great	678000
+so	i	789000
+so	many	863000
+so	much	900000
+so	that	826000
+some	day	715000
+some	of	900000
+some	one	863000
+some	people	752000
+some	thing	789000
+some	time	826000
+take	a	900000
+take	care	789000
+take	it	863000
+take	me	715000
+take	the	826000
+take	your time	752000
+thank	god	826000
+thank	you	900000
+thank	you very much	863000
+thank you	all	789000
+thank you	for	863000
+thank you	so much	826000
+thank you	very much	900000
+thank you very much	for	900000
+that	day	678000
+that	is	900000
+that	man	715000
+that	one	752000
+that	time	641000
+that	was	863000
+that	will	826000
+that	would	789000
+there	are	863000
+there	is	900000
+there	was	826000
+there	we	678000
+there	were	789000
+there	will	752000
+there	you	715000
+they	are	900000
+they	can	789000
+they	don't	715000
+they	have	863000
+they	just	678000
+they	need	604000
+they	want	641000
+they	were	752000
+they	will	826000
+think	about	900000
+think	i	715000
+think	it	863000
+think	of	678000
+think	so	826000
+think	that	789000
+think	we	641000
+think	you	752000
+this	evening	678000
+this	is	900000
+this	morning	715000
+this	one	789000
+this	time	752000
+this	was	863000
+this	week	641000
+this	will	826000
+this	year	604000
+time	and	826000
+time	for	863000
+time	is	789000
+time	of	752000
+time	to	900000
+time	was	715000
+to	be	863000
+to	do	826000
+to	get	752000
+to	go	789000
+to	know	604000
+to	make	678000
+to	say	641000
+to	see	715000
+to	the	900000
+very	good	900000
+very	happy	715000
+very	important	752000
+very	much	789000
+very	nice	863000
+very	sorry	678000
+very	well	826000
+want	a	863000
+want	it	789000
+want	more	715000
+want	some	752000
+want	to	900000
+want	you	826000
+was	a	900000
+was	going	678000
+was	just	715000
+was	not	863000
+was	so	789000
+was	the	826000
+was	very	752000
+we	all	567000
+we	are	900000
+we	can	789000
+we	don't	641000
+we	got	530000
+we	have	863000
+we	just	604000
+we	need	826000
+we	should	715000
+we	want	678000
+we	will	752000
+what	about	641000
+what	are	863000
+what	did	789000
+what	do	826000
+what	happened	715000
+what	is	900000
+what	time	604000
+what	was	752000
+what	you	678000
+when	are	863000
+when	did	826000
+when	i	715000
+when	is	900000
+when	we	678000
+when	will	789000
+when	you	752000
+where	are	863000
+where	did	826000
+where	i	715000
+where	is	900000
+where	we	678000
+where	will	789000
+where	you	752000
+who	are	863000
+who	did	789000
+who	i	715000
+who	is	900000
+who	knows	678000
+who	was	826000
+who	you	752000
+why	are	863000
+why	did	789000
+why	do	826000
+why	is	900000
+why	me	678000
+why	not	752000
+why	you	715000
+with	a	863000
+with	her	678000
+with	him	715000
+with	it	604000
+with	me	826000
+with	the	900000
+with	this	641000
+with	us	752000
+with	you	789000
+would	be	863000
+would	do	715000
+would	have	789000
+would	like	826000
+would	not	752000
+would	you	900000
+you	and	493000
+you	are	900000
+you	can	863000
+you	don't	604000
+you	have	826000
+you	just	567000
+you	know	789000
+you	need	715000
+you	should	641000
+you	think	456000
+you	too	530000
+you	want	752000
+you	will	678000
+you are	not	789000
+you are	right	863000
+you are	so	826000
+you are	the	752000
+you are	welcome	900000

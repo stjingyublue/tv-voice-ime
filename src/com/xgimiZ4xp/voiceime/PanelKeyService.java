@@ -12,9 +12,10 @@ import android.view.accessibility.AccessibilityNodeInfo;
 
 /**
  * 全局按键守卫服务（无障碍）。
- * 两大职责：
+ * 两个职责：
  *  1) 软键盘在屏幕上时，把方向键/OK/删除转给输入法面板（不然面板按钮选不到）。
- *  2) 探活“系统浮层（极米关机菜单等）是否压在上面”，是则一律不接管。
+ *  2) 用着别的输入法（比如搜狗 TV 键盘）时，按遥控【语音键】就把默认输入法切回极米语音输入法，
+ *     实现"语音 ⇄ 键盘"的双向切换。
  */
 public class PanelKeyService extends AccessibilityService {
 
@@ -26,7 +27,7 @@ public class PanelKeyService extends AccessibilityService {
     static long lastDownAt = 0;               // 事件去重：上一次时间戳
 
     /**
-     * v4.1：系统自己的浮层（短按电源弹出的关机菜单、权限框、音量条等）是不是正压在上面。
+     * v4.1：系统自己的浮层（长按电源的关机菜单、权限框、音量条等）是不是正压在上面。
      * 为 true 时一律不接管按键，否则关机菜单里的方向键和确认键会被语音面板吃光、按不动。
      */
     static volatile boolean sysLayerUp = false;
@@ -53,7 +54,8 @@ public class PanelKeyService extends AccessibilityService {
         if (cs == null) return;
         String np = cs.toString();
         // 只认"活动窗口"（类名以 Activity 结尾）；输入法窗口（VoiceIME/InputMethodService）
-        // 的类名不是 Activity，自然被跳过。
+        // 的类名不是 Activity，自然被跳过。v2.15 用包名跳过自家包，导致从桌面回到本 App 时
+        // fgPkg 还停在 launcher，面板被判成"在桌面"而弹不出来，这里修掉。
         CharSequence cn = event.getClassName();
         String cls = (cn == null) ? "" : cn.toString();
         boolean isSysPkg = np.equals("android") || np.startsWith("com.android.systemui")
@@ -117,7 +119,7 @@ public class PanelKeyService extends AccessibilityService {
         Log.i(VoiceIME.TAG, "守卫看到按键 code=" + kc + " act=" + act + " 前台=" + fgPkg);
 
         // Home 键：顺手把面板收起来。这块老固件回桌面不会通知输入法收键盘，
-        // 键盘窗口一直挂在桌面上，方向键就被它吃掉了。
+        // 键盘窗口一直挂在桌面上，方向键就被它吃掉了（v2.8 的"键位锁死"）。
         // 注意：这台固件上 HOME 常常只在 ACTION_UP 才到过滤器里，所以不判 action。
         if (kc == KeyEvent.KEYCODE_HOME) {
             VoiceIME me0 = VoiceIME.inst;
@@ -140,7 +142,7 @@ public class PanelKeyService extends AccessibilityService {
         }
 
         if (kc == KeyEvent.KEYCODE_UNKNOWN) {
-            // v2.8：不再自动抢语音键切输入法（自动切换时序不稳，已改为一键脚本手动切）。
+            // v2.8：不再自动抢语音键切输入法（原来的自动切换时序不稳，已改为一键脚本手动切）。
             // 这里只记日志，按键原样放行 —— 键盘模式下系统极米语音照常能被唤醒。
             if (act == KeyEvent.ACTION_DOWN) {
                 Log.i(VoiceIME.TAG, "语音键按下(放行): 输入框=" + isEditableFocused()
@@ -184,11 +186,8 @@ public class PanelKeyService extends AccessibilityService {
      * v4.3 关键修正：极米这台机器的关机菜单不是 android 包的对话框，而是厂商自己的
      * com.xgimi.windowsystem（实测焦点窗口 = Window{... com.xgimi.windowsystem}）。
      * 所以不能只认 android / com.android.systemui，得两条一起看：
-     *   a) 包名是系统自己的（android、systemui、com.xgimi.windowsystem）
+     *   a) 包名是系统自己的（android、systemui、com.xgimi.*）
      *   b) 活动窗口包名和"当前前台应用"对不上（就是有别的窗口压在上面）
-     *
-     * 注意：不要拿"活动窗口包名 vs 当前前台包名"做相等判断去判定浮层，
-     * 极米自家 App 和输入法自己的窗口会把正常输入误判成浮层，面板会直接失灵。
      */
     int probeActiveWindow() {
         try {
